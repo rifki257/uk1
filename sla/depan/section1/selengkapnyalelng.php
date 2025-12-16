@@ -174,31 +174,38 @@ $result = mysqli_query($connect, $tb_barang) or die(mysqli_error($connect));
                                                     </div>
                                                     <!-- Penawaran -->
                                                     <div class="form-floating form-section-col mx-3 my-3">
+                                                        <!-- INPUT TAMPILAN -->
                                                         <input
-                                                            type="number"
+                                                            type="text"
                                                             class="form-control border-0"
-                                                            name="penawaran_harga"
-                                                            min="<?= $hargaTampil + 1 ?>"
+                                                            id="penawaran_display"
                                                             placeholder="Masukkan penawaran minimal Rp <?= number_format($hargaTampil + 1, 0, ',', '.') ?>"
                                                             required>
 
-                                                        <label for="penawaran_harga">Penawaran</label>
+                                                        <!-- INPUT ASLI (DIKIRIM KE SERVER) -->
+                                                        <input
+                                                            type="hidden"
+                                                            name="penawaran_harga"
+                                                            id="penawaran_harga"
+                                                            min="<?= $hargaTampil + 1 ?>">
+
+                                                        <label for="penawaran_display">Penawaran</label>
                                                     </div>
-                                                    <div class="form-section-col mx-3 my-3">
-                                                        <button class="btn-primary w-100 py-3 px-5">Kirim</button>
-                                                    </div>
-                                                </form>
+
+                                                    <button class="btn-primary w-100 py-3 px-5">Kirim</button>
                                             </div>
+                                            </form>
                                         </div>
                                     </div>
-                                    <!-- akhir input -->
                                 </div>
+                                <!-- akhir input -->
                             </div>
                         </div>
                     </div>
-                <?php endwhile; ?>
             </div>
+        <?php endwhile; ?>
         </div>
+    </div>
     </div>
     <!-- Car categories End -->
 
@@ -263,6 +270,41 @@ $result = mysqli_query($connect, $tb_barang) or die(mysqli_error($connect));
                 updateButton();
             });
         });
+    </script>
+    <script>
+        const displayInput = document.getElementById('penawaran_display');
+        const hiddenInput = document.getElementById('penawaran_harga');
+        const minValue = <?= (int)($hargaTampil + 1) ?>;
+
+        displayInput.addEventListener('input', function() {
+            // Ambil angka saja
+            let value = this.value.replace(/\D/g, '');
+
+            if (value === '') {
+                hiddenInput.value = '';
+                this.value = '';
+                return;
+            }
+
+            // Set ke hidden (angka murni)
+            hiddenInput.value = value;
+
+            // Format ke Rupiah
+            this.value = formatRupiah(value);
+        });
+
+        // Validasi sebelum submit
+        displayInput.closest('form').addEventListener('submit', function(e) {
+            if (parseInt(hiddenInput.value || 0) < minValue) {
+                alert('Penawaran harus lebih dari Rp ' + formatRupiah(minValue));
+                e.preventDefault();
+            }
+        });
+
+        // Formatter Rupiah
+        function formatRupiah(angka) {
+            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
     </script>
 
 </body>

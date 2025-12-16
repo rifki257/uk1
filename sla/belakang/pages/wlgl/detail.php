@@ -10,27 +10,38 @@ if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
 }
 
 $id = (int)$_GET['id'];
-
 $query = "
-    SELECT 
-        l.id_lelang,
-        b.nama_barang,
-        b.harga_awal,
-        m.nama_lengkap AS nama_user,
-        p.nama_petugas,
-        l.status,
-        l.created_at,
-        (
-            SELECT MAX(h.penawaran_harga)
-            FROM history_lelang h
-            WHERE h.id_lelang = l.id_lelang
-        ) AS penawaran_tertinggi
-    FROM tb_lelang l
-    JOIN tb_barang b ON l.id_barang = b.id_barang
-    JOIN tb_masyarakat m ON l.id_user = m.id_user
-    JOIN tb_petugas p ON l.id_petugas = p.id_petugas
-    WHERE l.id_lelang = $id
+SELECT 
+    l.id_lelang,
+    b.nama_barang,
+    b.harga_awal,
+    p.nama_petugas,
+    l.status,
+    l.created_at,
+
+    -- ambil penawaran tertinggi berdasarkan BARANG
+    (
+        SELECT MAX(h.penawaran_harga)
+        FROM history_lelang h
+        WHERE h.id_barang = b.id_barang
+    ) AS penawaran_tertinggi,
+
+    -- ambil nama user penawar tertinggi
+    (
+        SELECT m.nama_lengkap
+        FROM history_lelang h
+        JOIN tb_masyarakat m ON h.id_user = m.id_user
+        WHERE h.id_barang = b.id_barang
+        ORDER BY h.penawaran_harga DESC
+        LIMIT 1
+    ) AS nama_user
+
+FROM tb_lelang l
+JOIN tb_barang b ON l.id_barang = b.id_barang
+JOIN tb_petugas p ON l.id_petugas = p.id_petugas
+WHERE l.id_lelang = $id
 ";
+
 
 
 $result = mysqli_query($connect, $query) or die(mysqli_error($connect));
@@ -68,12 +79,16 @@ $data = mysqli_fetch_assoc($result);
                             </tr>
                             <tr>
                                 <th>Harga awal</th>
-                                <td><?= htmlspecialchars($data['harga_awal']) ?></td>
+                                <td>Rp <?= number_format((int)$data['harga_awal'], 0, ',', '.') ?></td>
+
                             </tr>
                             <tr>
                                 <th>Penawaran Tertinggi</th>
                                 <td>
-                                    <?= $data['penawaran_tertinggi'] !== null ? 'Rp ' . number_format($data['penawaran_tertinggi'], 0, ',', '.') : 'Belum ada penawaran' ?>
+                                    <?= $data['penawaran_tertinggi'] !== null
+                                        ? 'Rp ' . number_format($data['penawaran_tertinggi'], 0, ',', '.')
+                                        : 'Belum ada penawaran'
+                                    ?>
                                 </td>
                             </tr>
 

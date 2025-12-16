@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['nama_lengkap'] = $user['nama_lengkap'];
 
             // Redirect ke dashboard
-            header("Location: ..    /index.php");
+            header("Location: ../index.php");
             exit;
         } else {
             // Password salah

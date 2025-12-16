@@ -203,7 +203,13 @@ $tb_barang = "SELECT * FROM tb_barang WHERE filter='$filter' AND status_lelang =
                                                     <td><?= number_format($item->harga_awal, 0, ',', '.') ?></td>
                                                     <td>
                                                         <div class="form-check form-switch d-flex justify-content-center">
-                                                            <input class="form-check-input toggle-lelang" type="checkbox" data-id="<?= $item->id_barang ?>" <?= $item->status_lelang ? 'checked' : '' ?>>
+                                                            <?php if ($_SESSION['role'] !== 'admin'): ?>
+                                                                <input class="form-check-input toggle-lelang" type="checkbox" data-id="<?= $item->id_barang ?>" <?= $item->status_lelang ? 'checked' : '' ?>>
+                                                            <?php else: ?>
+                                                                <span class="badge <?= $item->status_lelang ? 'bg-success' : 'bg-secondary' ?>">
+                                                                    <?= $item->status_lelang ? 'Aktif' : 'Nonaktif' ?>
+                                                                </span>
+                                                            <?php endif; ?>
                                                         </div>
                                                     </td>
                                                     <td>

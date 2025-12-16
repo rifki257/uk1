@@ -3,7 +3,7 @@ session_start();
 
 // Kalau sudah login, langsung ke dashboard
 if (!empty($_SESSION['user_id'])) {
-    header("Location: ../depan/index.php");
+    header("Location: ../user/login_proses.php");
     exit;
 }
 ?>
@@ -22,7 +22,7 @@ if (!empty($_SESSION['user_id'])) {
 </head>
 
 <body class="bg-light d-flex align-items-center" style="height:100vh;">
-
+<a href=""></a>
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-4">
